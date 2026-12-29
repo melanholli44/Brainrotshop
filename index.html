@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Upgrader Mini App</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:sans-serif;background:radial-gradient(circle at top,#1b1433,#0b0e14 60%);color:#f3f6ff;min-height:100vh;padding:12px 12px 76px}
+.app{max-width:420px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:center;background:#141a26;border:1px solid #ffffff1a;padding:10px 14px;border-radius:14px;margin-bottom:12px}
+.bal{background:#10b98126;border:1px solid #10b98166;color:#6ee7b7;padding:5px 10px;border-radius:10px;font-weight:700}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.box{background:#141a26;border:1px dashed #ffffff33;border-radius:14px;padding:10px;text-align:center}
+.card{background:#141a26;border:1px solid #ffffff1a;border-radius:16px;padding:14px;margin-bottom:12px}
+.wrap{position:relative;width:200px;height:200px;margin:8px auto 12px;display:flex;align-items:center;justify-content:center}
+.ptr{position:absolute;top:-8px;left:50%;transform:translateX(-50%);border-left:10px solid transparent;border-right:10px solid transparent;border-top:18px solid #fff;z-index:5}
+.wheel{width:200px;height:200px;border-radius:50%;border:5px solid #ffffff22;transition:transform 3s cubic-bezier(.12,.85,.18,1)}
+.mid{position:absolute;width:116px;height:116px;border-radius:50%;background:#0f1420;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:3}
+.ch{font-size:24px;font-weight:800}.sub{font-size:11px;color:#8b95ad}
+.mults{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+button{cursor:pointer;border:none;color:#fff;font-weight:700}
+.mb{background:#ffffff14;padding:8px;border-radius:9px}.mb.on{background:#8b5cf6}
+input{width:100%;background:#00000055;border:1px solid #ffffff22;color:#fff;padding:10px;border-radius:10px;font-size:15px;font-weight:700;margin-bottom:10px}
+.go{width:100%;padding:13px;border-radius:12px;background:linear-gradient(90deg,#7c3aed,#10b981);font-size:15px}
+.go:disabled{opacity:.5}
+.st{text-align:center;margin-top:8px;font-size:14px;font-weight:700;min-height:20px}
+.win{color:#34d399}.lose{color:#f87171}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.it{background:#ffffff0a;border:1px solid #ffffff1a;border-radius:12px;padding:10px;text-align:center}
+.sm{width:100%;margin-top:6px;padding:6px;border-radius:8px;background:#10b98133;color:#6ee7b7}
+.sc{display:none}.sc.on{display:block}
+.nav{position:fixed;bottom:0;left:0;right:0;max-width:420px;margin:0 auto;background:#0b0e14f2;border-top:1px solid #ffffff1a;display:grid;grid-template-columns:repeat(3,1fr);padding:8px 0 12px}
+.nav button{background:none;color:#8b95ad;font-size:12px}.nav .on{color:#c4b5fd}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top"><b>⚡ UPGRADER</b><div class="bal" id="bal">1000 🪙</div></div>
+  <div class="sc on" id="s1">
+    <div class="pair">
+      <div class="box"><div style="font-size:26px">🪙</div><div class="sub">Ставка</div><b id="bd">100</b></div>
+      <div class="box" onclick="nextItem()"><div style="font-size:26px" id="te">🎧</div><div class="sub" id="tn">Навушники</div><b id="tp">200</b></div>
+    </div>
+    <div class="card">
+      <div class="wrap"><div class="ptr"></div><div class="wheel" id="wh"></div><div class="mid"><div class="ch" id="ch">47.5%</div><div class="sub">ШАНС</div></div></div>
+      <div class="mults">
+        <button class="mb" onclick="sm(1.5,this)">x1.5</button>
+        <button class="mb on" onclick="sm(2,this)">x2</button>
+        <button class="mb" onclick="sm(5,this)">x5</button>
+        <button class="mb" onclick="sm(10,this)">x10</button>
+      </div>
+      <input type="number" id="bet" value="100" min="10" oninput="ui()">
+      <button class="go" id="gb" onclick="spin()">АПГРЕЙД</button>
+      <div class="st" id="st"></div>
+    </div>
+  </div>
+  <div class="sc" id="s2"><div class="grid" id="inv"></div></div>
+  <div class="sc" id="s3">
+    <div class="card" style="text-align:center">
+      <h3>🎁 Бонус</h3><p class="sub" style="margin:8px 0">Поповни баланс для гри</p>
+      <button class="go" onclick="S.b+=500;sv();ui()">+500 🪙</button>
+    </div>
+  </div>
+</div>
+<div class="nav">
+  <button class="on" onclick="tab('s1',this)">⚡ Апгрейд</button>
+  <button onclick="tab('s2',this)">🎒 Інвентар</button>
+  <button onclick="tab('s3',this)">🎁 Бонус</button>
+</div>
+<script>
+const tg=window.Telegram?.WebApp;if(tg){tg.ready();tg.expand()}
+const IT=[{e:"🩹",n:"Стікер",p:150},{e:"🎧",n:"Навушники",p:200},{e:"🎮",n:"Геймпад",p:500},{e:"⌨️",n:"Клавіатура",p:750},{e:"🥽",n:"VR-шолом",p:1000},{e:"🛸",n:"Дрон",p:2000},{e:"🖥️",n:"Відеокарта",p:5000},{e:"💎",n:"Діамант",p:10000}];
+let S=JSON.parse(localStorage.getItem("ug")||'{"b":1000,"i":[]}'),ti=1,sp=0,rot=0;
+const sv=()=>localStorage.setItem("ug",JSON.stringify(S));
+const getC=()=>Math.min(80,Math.max(1,(Math.max(10,+bet.value||0)/IT[ti].p)*95));
+function ui(){
+  bal.textContent=S.b+" 🪙";bd.textContent=+bet.value||0;
+  te.textContent=IT[ti].e;tn.textContent=IT[ti].n;tp.textContent=IT[ti].p;
+  let c=getC();ch.textContent=c.toFixed(1)+"%";
+  wh.style.background=`conic-gradient(#10b981 0% ${c}%,#1f2937 ${c}% 100%)`;
+}
+function nextItem(){ti=(ti+1)%IT.length;ui()}
+function sm(m,el){document.querySelectorAll(".mb").forEach(x=>x.classList.remove("on"));el.classList.add("on");let w=(+bet.value||100)*m;ti=IT.reduce((bi,x,i)=>Math.abs(x.p-w)<Math.abs(IT[bi].p-w)?i:bi,0);ui()}
+function spin(){
+  if(sp)return;let b=Math.floor(+bet.value||0);
+  if(b<10||b>S.b)return st.innerHTML='<span class="lose">Перевір ставку!</span>';
+  sp=1;gb.disabled=1;S.b-=b;sv();ui();st.textContent="Крутимо...";
+  let c=getC(),r=Math.random()*100,win=r<=c,deg=(100-r)*3.6;
+  rot+=1440+((deg-(rot%360)+360)%360);wh.style.transform=`rotate(${rot}deg)`;
+  setTimeout(()=>{
+    if(win){S.i.unshift({...IT[ti],id:Date.now()});st.innerHTML=`<span class="win">🎉 Виграв: ${IT[ti].e} ${IT[ti].n}</span>`;tg?.HapticFeedback?.notificationOccurred("success")}
+    else{st.innerHTML='<span class="lose">💥 Не пощастило</span>';tg?.HapticFeedback?.notificationOccurred("error")}
+    sv();ri();ui();sp=0;gb.disabled=0;
+  },3100);
+}
+function ri(){
+  inv.innerHTML=S.i.length?S.i.map((x,k)=>`<div class="it"><div style="font-size:26px">${x.e}</div><div>${x.n}</div><b>${x.p} 🪙</b><button class="sm" onclick="sell(${k})">Продати</button></div>`).join(""):'<div style="grid-column:1/-1;text-align:center;color:#8b95ad">Порожньо</div>';
+}
+function sell(k){S.b+=S.i[k].p;S.i.splice(k,1);sv();ri();ui()}
+function tab(id,el){document.querySelectorAll(".sc").forEach(x=>x.classList.remove("on"));document.getElementById(id).classList.add("on");document.querySelectorAll(".nav button").forEach(x=>x.classList.remove("on"));el.classList.add("on");if(id=="s2")ri();ui()}
+ui();ri();
+</script>
+</body>
+</html>
